@@ -11,10 +11,8 @@ $ErrorActionPreference = "Stop"
 
 $extensions = @(
     "npm:@jerryan/pi-pyvenv"
-    "npm:@thinkscape/pi-status"
-    "npm:@jerryan/pi-hashline-edit"
-    "npm:@jerryan/pi-subagent-lite"
-    "npm:@jerryan/pi-sanity"
+    "npm:pi-mxc"
+    "npm:pi-subagent-rev"
 )
 
 # Verify pi is on PATH

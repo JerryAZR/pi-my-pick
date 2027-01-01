@@ -20,10 +20,8 @@ done
 
 extensions=(
     "npm:@jerryan/pi-pyvenv"
-    "npm:@thinkscape/pi-status"
-    "npm:@jerryan/pi-hashline-edit"
-    "npm:@jerryan/pi-subagent-lite"
-    "npm:@jerryan/pi-bash-wrap"
+    "npm:pi-mxc"
+    "npm:pi-subagent-rev"
 )
 
 if ! command -v pi &>/dev/null; then

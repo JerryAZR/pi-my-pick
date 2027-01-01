@@ -5,25 +5,13 @@ One-shot installers for my commonly-used pi extensions.
 ## Why these?
 
 These are the extensions I install on every machine. They don't depend on each
-other — you could pick and choose — but together they cover the four things I
-care about most: **safety**, **Python ergonomics**, **UI polish**, and
-**recovery from mistakes**.
+other — you could pick and choose — but together they cover the three things I
+care about most: **write safety**, **Python ergonomics**, and **subagent
+delegation**.
 
 ---
 
 ## Extensions
-
-### `@jerryan/pi-bash-wrap`
-
-Replaces the built-in `bash` tool with one that runs commands inside `bubblewrap`, a lightweight sandbox. The agent still sees normal `bash` output and exit codes, but the command executes in an isolated mount/user namespace with restricted filesystem access.
-
-**Why:** On Linux, this is the simplest way to keep the agent from accidentally writing outside the project. Most commands auto-approve silently; it only intervenes when a command tries to escape the sandbox, at which point it can ask or deny (configurable). Lower friction than a guardrail extension, stronger than nothing.
-### `@jerryan/pi-sanity`
-
-A configurable safety net that stays **out of the way** most of the time. Unlike most guardrail extensions, Pi-Sanity is designed for low friction: it lets the agent get on with normal work and only asks for confirmation on genuinely suspicious actions — writing outside the project, reading credential files, or force-deleting things. Not a whitelist or a sandbox; just a light tap on the shoulder when something looks off.
-
-**Why:** On Windows (and other platforms without a cheap sandbox), this gives a backstop for the one time in a hundred where the agent reaches somewhere it shouldn't, without turning every session into a click-through.
-
 
 ### `@jerryan/pi-pyvenv`
 
@@ -38,34 +26,36 @@ tool interception.
 that impossible without the agent even knowing it's happening. Pure
 infrastructure.
 
-### `@thinkscape/pi-status`
+### `pi-mxc`
 
-A configurable status bar that lives in your terminal tab title while pi is
-working. Shows a spinner, the π symbol, session name, working directory, and
-whatever else you want (model, thinking level, tokens, git branch, current
-tool). Also drives Ghostty's native OSC 9;4 progress bar for a visual pulse
-while the agent runs.
+Sandboxes shell execution with Microsoft MXC — Bubblewrap on Linux,
+ProcessContainer on Windows — and guards pi's `write` and `edit` tools so they
+only touch the project root, the OS temp directory, or explicitly granted
+paths. `request_write_access` and `revoke_write_access` manage extra writable
+paths, persisted per project in `.pi-mxc.toml`.
 
-**Why:** When I have multiple pi sessions in different terminal tabs, I need to
-know which is which at a glance. The progress bar is a nice bonus for long
-runs.
+**Why:** A single cross-platform replacement for both `pi-sanity` and
+`pi-bash-wrap`. Normal work inside the project stays frictionless; anything that
+needs to write elsewhere goes through an explicit, persistent grant. If MXC
+cannot launch, the local shell runs unsandboxed with a footer warning instead of
+blocking work.
 
-### `@jerryan/pi-hashline-edit`
-Replace the built-in `read` and `edit` tools with a hash-anchored workflow. Every line returned by `read` carries a short content hash (`LINE#HASH:`). When the agent edits, it references these hashes instead of reciting the exact text. If the file has changed since the last `read`, the edit is rejected with fresh anchors for immediate retry.
+### `pi-subagent-rev`
 
-**Why:** Agents no longer need to reproduce every newline and space in the to-be-replaced text — they just drop a hash reference. That cuts the failure rate on edits, and on longer multi-line changes it saves a noticeable chunk of output tokens. No silent relocations, no editing stale content.
+In-process subagent delegation with three tools: `delegate` (full-access
+worker), `inspect` (write-restricted leaf), and `follow_up` (continue an
+existing agent). `inspect` children run native shells inside MXC containers
+whose filesystem policy allows writes only under the OS temp directory, denies
+network access, and never falls back to an unsandboxed local shell.
 
-### `@jerryan/pi-subagent-lite`
+It bundles `pi-modular-footer` and installs its footer host automatically,
+powering a navigable footer list of live subagents. Because pi allows only one
+custom footer, this replaces standalone footer-setting extensions.
 
-Minimal subagent delegation with zero setup. Each subagent runs in an isolated
-`pi` process with live turn-by-turn progress. Optional skills can be preloaded
-via `--skill`. Long tasks (>4000 chars) are automatically spilled to a temp
-file. Subagents cannot spawn further subagents.
-
-**Why:** Sometimes I want the agent to explore or refactor in parallel without
-corrupting my main session context. This does that with no agent definitions,
-no model switching, and no configuration files — just `task` and optional
-`skills`.
+**Why:** Replaces `pi-subagent-lite` with real MXC-contained write-restricted
+inspection, plus a viewer and steering loop for managing multiple agents
+without leaving the session. Delegate children are fully capable; inspect
+children stay read-only on the project by construction.
 
 ---
 

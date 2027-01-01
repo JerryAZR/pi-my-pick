@@ -13,17 +13,11 @@ echo Installing pi extensions...
 call pi install npm:@jerryan/pi-pyvenv
 if %errorlevel% neq 0 echo WARNING: failed to install pi-pyvenv
 
+call pi install npm:pi-mxc
+if %errorlevel% neq 0 echo WARNING: failed to install pi-mxc
 
-call pi install npm:@thinkscape/pi-status
-if %errorlevel% neq 0 echo WARNING: failed to install pi-status
-
-call pi install npm:@jerryan/pi-hashline-edit
-if %errorlevel% neq 0 echo WARNING: failed to install pi-hashline-edit
-call pi install npm:@jerryan/pi-subagent-lite
-if %errorlevel% neq 0 echo WARNING: failed to install pi-subagent-lite
-
-call pi install npm:@jerryan/pi-sanity
-if %errorlevel% neq 0 echo WARNING: failed to install pi-sanity
+call pi install npm:pi-subagent-rev
+if %errorlevel% neq 0 echo WARNING: failed to install pi-subagent-rev
 
 echo.
 echo Done! Installed extensions:
